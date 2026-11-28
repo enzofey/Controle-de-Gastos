@@ -232,8 +232,9 @@ $('form').onsubmit = e => {
   e.preventDefault();
   const texto = $('texto').value.trim();
   if (!texto) return;
-  const p = parseGasto(texto);
-  pend.push({ client_id: uuid(), texto, valor: p.ok ? p.valor : null, categoria: p.categoria, descricao: p.descricao, data: p.data, estado: p.ok ? 'pronto' : 'bruto', ts: Date.now() });
+  // Tudo vai "bruto": o Kiro le a frase e arruma valor, categoria e data.
+  const hoje = new Date();
+  pend.push({ client_id: uuid(), texto, valor: null, categoria: '', descricao: '', data: iso(hoje), estado: 'bruto', ts: Date.now() });
   gravarLS('pend', pend);
   $('texto').value = '';
   desenhar(); $('chat').scrollTop = $('chat').scrollHeight;
