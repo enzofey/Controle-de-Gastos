@@ -1,24 +1,61 @@
+:root {
+  --fundo: #0b0620;
+  --painel: rgba(24, 14, 58, .82);
+  --borda: rgba(167, 139, 250, .22);
+  --texto: #ede9fe;
+  --fraco: #a59cc9;
+  --roxo: #7c3aed;
+  --rosa: #c026d3;
+  --balao: linear-gradient(135deg, #6d28d9, #9333ea);
+  --aviso: #fbbf24;
+}
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; font: 16px -apple-system, system-ui, sans-serif; background: #f1f5f4; color: #111; }
+html, body { margin: 0; height: 100%; font: 16px -apple-system, system-ui, sans-serif; color: var(--texto); }
+body {
+  background-color: var(--fundo);
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, #fff, transparent),
+    radial-gradient(1px 1px at 120px 80px, #ddd6fe, transparent),
+    radial-gradient(1.5px 1.5px at 200px 150px, #fff, transparent),
+    radial-gradient(1px 1px at 60px 190px, #c4b5fd, transparent),
+    radial-gradient(1px 1px at 250px 40px, #fff, transparent),
+    radial-gradient(ellipse at 85% 0%, rgba(147, 51, 234, .35), transparent 55%),
+    radial-gradient(ellipse at 0% 100%, rgba(79, 70, 229, .30), transparent 55%);
+  background-size: 280px 220px, 280px 220px, 280px 220px, 280px 220px, 280px 220px, 100% 100%, 100% 100%;
+  background-attachment: fixed;
+}
 [hidden] { display: none !important; }
-button { font: inherit; border: 0; border-radius: 10px; padding: 10px 14px; background: #0f766e; color: #fff; }
-button.sec { background: #cbd5d1; color: #111; }
-input { font: inherit; font-size: 16px; padding: 12px; border: 1px solid #b7c4c0; border-radius: 10px; width: 100%; }
-#login { max-width: 360px; margin: 0 auto; padding: 18vh 20px 20px; display: flex; flex-direction: column; gap: 12px; }
-#login h1 { text-align: center; margin: 0 0 8px; }
-.erro { color: #b91c1c; min-height: 1.2em; margin: 0; text-align: center; }
-#principal { display: flex; flex-direction: column; height: 100%; }
-header { display: flex; align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top) + 8px) 12px 8px; background: #fff; border-bottom: 1px solid #dde5e2; }
+button { font: inherit; border: 0; border-radius: 12px; padding: 10px 14px; background: var(--balao); color: #fff; box-shadow: 0 0 14px rgba(147, 51, 234, .45); }
+button:active { transform: scale(.97); }
+button.sec { background: rgba(167, 139, 250, .16); color: var(--texto); box-shadow: none; border: 1px solid var(--borda); }
+input { font: inherit; font-size: 16px; padding: 12px; border: 1px solid var(--borda); border-radius: 12px; width: 100%; background: rgba(15, 8, 40, .8); color: var(--texto); }
+input::placeholder { color: var(--fraco); }
+input:focus { outline: none; border-color: #a78bfa; box-shadow: 0 0 0 3px rgba(167, 139, 250, .25); }
+
+#login { max-width: 360px; margin: 0 auto; padding: 16vh 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+#login h1 { text-align: center; margin: 0 0 8px; background: linear-gradient(90deg, #c4b5fd, #f0abfc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#login h1::before { content: "🪐 "; -webkit-text-fill-color: initial; }
+.erro { color: #fca5a5; min-height: 1.2em; margin: 0; text-align: center; }
+
+#principal { display: flex; flex-direction: column; height: 100%; width: 100%; overflow: hidden; }
+#form input { flex: 1; min-width: 0; }
+header { display: flex; align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top) + 8px) 12px 8px; background: var(--painel); border-bottom: 1px solid var(--borda); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 header strong { font-size: 18px; }
-#status { flex: 1; font-size: 12px; color: #64748b; }
+header strong::before { content: "🪐 "; }
+#status { flex: 1; font-size: 12px; color: var(--fraco); }
 header button { padding: 8px 12px; }
-#chat { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; -webkit-overflow-scrolling: touch; }
-.msg { align-self: flex-end; max-width: 85%; background: #fff; border-radius: 14px; padding: 8px 12px; box-shadow: 0 1px 2px #0002; }
-.msg .t { font-size: 13px; color: #475569; word-break: break-word; }
-.msg .d { font-size: 15px; margin-top: 2px; }
-.msg .bruto { color: #b45309; }
-.msg.pdf { background: #e0f2fe; color: #075985; text-decoration: underline; cursor: pointer; }
-#form { display: flex; gap: 8px; padding: 8px 12px calc(env(safe-area-inset-bottom) + 8px); background: #fff; border-top: 1px solid #dde5e2; }
-#menuRel { position: fixed; inset: 0; background: #0007; display: flex; align-items: flex-end; justify-content: center; }
-#menuRel .caixa { background: #fff; width: 100%; max-width: 420px; border-radius: 16px 16px 0 0; padding: 16px 16px calc(env(safe-area-inset-bottom) + 16px); display: flex; flex-direction: column; gap: 10px; }
+
+#chat { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; -webkit-overflow-scrolling: touch; }
+.msg { align-self: flex-end; max-width: 85%; background: var(--balao); color: #fff; border-radius: 16px 16px 4px 16px; padding: 8px 12px 6px; box-shadow: 0 2px 12px rgba(109, 40, 217, .35); }
+.msg .t { font-size: 13px; color: #e9d5ff; word-break: break-word; }
+.msg .d { font-size: 15px; margin-top: 2px; font-weight: 600; }
+.msg .bruto { color: var(--aviso); font-weight: 500; }
+.msg .h { font-size: 11px; color: rgba(237, 233, 254, .65); text-align: right; margin-top: 4px; }
+.msg.pdf { align-self: flex-start; background: rgba(30, 18, 70, .9); border: 1px solid #a78bfa; border-radius: 16px 16px 16px 4px; cursor: pointer; }
+.msg.pdf .t { color: #c4b5fd; text-decoration: underline; }
+
+#form { display: flex; gap: 8px; padding: 8px 12px calc(env(safe-area-inset-bottom) + 8px); background: var(--painel); border-top: 1px solid var(--borda); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+
+#menuRel { position: fixed; inset: 0; background: rgba(5, 2, 15, .7); display: flex; align-items: flex-end; justify-content: center; }
+#menuRel .caixa { background: #170c3d; border: 1px solid var(--borda); width: 100%; max-width: 420px; border-radius: 18px 18px 0 0; padding: 16px 16px calc(env(safe-area-inset-bottom) + 16px); display: flex; flex-direction: column; gap: 10px; }
 #menuRel h2 { margin: 0 0 4px; }

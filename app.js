@@ -176,6 +176,13 @@ async function atualizarRemoto() {
 // ---------- tela ----------
 function status(t) { $('status').textContent = t || (navigator.onLine ? '' : 'Sem internet'); }
 
+// "28/11/2026 14:49" no horario do aparelho
+function quando(isoTs) {
+  const d = new Date(isoTs);
+  if (isNaN(d)) return '';
+  return `${br(d)} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+
 function desenhar() {
   const ids = new Set(remoto.map(g => g.client_id));
   const itens = [
@@ -191,7 +198,10 @@ function desenhar() {
     const d = document.createElement('div');
     if (it.r) {
       d.className = 'msg pdf';
-      d.textContent = `PDF ${it.r.title} (toque para abrir)`;
+      const t = document.createElement('div'); t.className = 'd';
+      t.textContent = `📄 ${it.r.title}`;
+      const s = document.createElement('div'); s.className = 't'; s.textContent = 'Toque para abrir o PDF';
+      d.append(t, s);
       d.onclick = () => abrirPdf(it.r);
     } else {
       d.className = 'msg';
@@ -203,6 +213,9 @@ function desenhar() {
       else { x.className += ' bruto'; x.textContent = g.estado === 'erro' ? 'Erro' : 'Aguardando o Kiro arrumar'; }
       d.append(t, x);
     }
+    const h = document.createElement('div'); h.className = 'h';
+    h.textContent = quando(it.ts);
+    d.append(h);
     chat.append(d);
   }
   if (colado) chat.scrollTop = chat.scrollHeight;
@@ -309,7 +322,171 @@ function montar(tipo, ini, fim, itens) {
   return L;
 }
 
+// Dados para o PDF enfeitado: cartoes, secoes, categorias e total.
+function montarDados(tipo, ini, fim, itens) {
+  const total = soma(itens, i => i.valor);
+  const dias = Math.round((fim - ini) / 864e5) + 1;
+  const D = { total, qtd: itens.length, cards: [], maior: '', secao: '', linhas: [], cats: [] };
+  if (!itens.length) return D;
+
+  D.cards.push(['Total gasto', R$(total)]);
+  D.cards.push(['Gastos', String(itens.length)]);
+  D.cards.push(['Média por gasto', R$(total / itens.length)]);
+  if (tipo !== 'diario') D.cards.push(['Média por dia', R$(total / dias)]);
+  const mx = itens.reduce((a, b) => b.valor > a.valor ? b : a);
+  D.maior = `Maior gasto: ${nomeItem(mx)} em ${br(deIso(mx.data))}, ${R$(mx.valor)}`;
+
+  const cat = i => i.categoria || 'Sem categoria';
+  if (tipo === 'diario') {
+    D.secao = 'Gastos do dia';
+    for (const i of itens) D.linhas.push({ l: nomeItem(i), c: cat(i), r: R$(i.valor) });
+  } else if (tipo === 'semanal') {
+    D.secao = 'Gastos por dia';
+    for (const [d, g] of agrupar(itens, i => i.data)) {
+      const dt = deIso(d);
+      D.linhas.push({ l: `${DIAS[dt.getDay()]} ${br(dt)}`, r: R$(soma(g, i => i.valor)), b: true });
+      for (const i of g) D.linhas.push({ l: nomeItem(i), c: cat(i), r: R$(i.valor) });
+    }
+  } else if (tipo === 'mensal') {
+    D.secao = 'Total por dia';
+    for (const [d, g] of agrupar(itens, i => i.data)) {
+      const dt = deIso(d);
+      D.linhas.push({ l: `${DIAS[dt.getDay()]} ${br(dt)}`, c: `${g.length} gasto${g.length > 1 ? 's' : ''}`, r: R$(soma(g, i => i.valor)) });
+    }
+  } else {
+    D.secao = 'Total por mês';
+    for (const [m, g] of agrupar(itens, i => i.data.slice(0, 7)).sort((a, b) => a[0] < b[0] ? -1 : 1)) {
+      const nome = MESES[+m.slice(5) - 1];
+      D.linhas.push({ l: `${nome[0].toUpperCase() + nome.slice(1)}/${m.slice(0, 4)}`, c: `${g.length} gasto${g.length > 1 ? 's' : ''}`, r: R$(soma(g, i => i.valor)) });
+    }
+  }
+  D.cats = agrupar(itens, cat).map(([c, g]) => [c, soma(g, i => i.valor)]).sort((a, b) => b[1] - a[1])
+    .map(([c, v]) => ({ c, v, pct: v / total * 100 }));
+  return D;
+}
+
+const rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const COR = {
+  noite: '#140a33', roxo: '#6d28d9', lilas: '#a78bfa', claro: '#f4efff', zebra: '#faf7ff',
+  sub: '#e9defe', texto: '#1f1640', cinza: '#6b6488',
+};
+const BARRAS = ['#7c3aed', '#c026d3', '#4f46e5', '#0ea5e9', '#db2777', '#8b5cf6', '#14b8a6', '#f59e0b'];
+
+function gerarPdfBonito(rel) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const D = rel.dados, M = 15, W = 210, H = 297, CW = W - 2 * M;
+  const fill = h => doc.setFillColor(...rgb(h));
+  const cor = h => doc.setTextColor(...rgb(h));
+  const fonte = (s, b) => { doc.setFont('helvetica', b ? 'bold' : 'normal'); doc.setFontSize(s); };
+  const corta = (t, w) => doc.splitTextToSize(t, w)[0] || '';
+
+  // estrelas com sorteio fixo, para o PDF sair sempre igual
+  let semente = 7;
+  const sorte = () => (semente = (semente * 9301 + 49297) % 233280) / 233280;
+  const estrelas = (y0, y1, n) => {
+    doc.setFillColor(255, 255, 255);
+    for (let k = 0; k < n; k++) doc.circle(sorte() * W, y0 + sorte() * (y1 - y0), 0.15 + sorte() * 0.45, 'F');
+  };
+
+  // cabecalho espacial
+  fill(COR.noite); doc.rect(0, 0, W, 44, 'F');
+  fill('#2a1566'); doc.rect(0, 30, W, 14, 'F');
+  estrelas(0, 44, 70);
+  fill('#7c3aed'); doc.circle(182, 20, 11, 'F');
+  fill('#a78bfa'); doc.circle(178, 16, 4, 'F');
+  doc.setDrawColor(...rgb('#e9d5ff')); doc.setLineWidth(0.6); doc.ellipse(182, 20, 19, 4, 'S');
+  fonte(9, true); cor('#c4b5fd'); doc.text('CONTROLE DE GASTOS', M, 13);
+  fonte(17, true); cor('#ffffff'); doc.text(corta(rel.title, 140), M, 23);
+  const g = new Date(rel.ts || Date.now());
+  fonte(8.5, false); cor('#ddd6fe'); doc.text(`Gerado em ${quando(g.toISOString())}`, M, 39);
+
+  let y = 54;
+  const novaPagina = () => {
+    doc.addPage();
+    fill(COR.noite); doc.rect(0, 0, W, 10, 'F'); estrelas(0, 10, 18);
+    y = 20;
+  };
+  const precisa = h => { if (y + h > H - 18) novaPagina(); };
+  const titulo = t => {
+    precisa(16);
+    fill(COR.roxo); doc.roundedRect(M, y, CW, 9, 2, 2, 'F');
+    fonte(10.5, true); cor('#ffffff'); doc.text(t, M + 4, y + 6.2);
+    y += 15;
+  };
+
+  if (!D.qtd) {
+    fill(COR.claro); doc.roundedRect(M, y, CW, 20, 3, 3, 'F');
+    fonte(11, false); cor(COR.cinza); doc.text('Nenhum gasto pronto neste período.', W / 2, y + 12, { align: 'center' });
+    y += 28;
+  } else {
+    // cartoes de resumo
+    const n = D.cards.length, gap = 4, cw = (CW - gap * (n - 1)) / n;
+    D.cards.forEach(([rot, val], k) => {
+      const x = M + k * (cw + gap);
+      fill(COR.claro); doc.roundedRect(x, y, cw, 22, 3, 3, 'F');
+      fill(BARRAS[k % BARRAS.length]); doc.roundedRect(x, y, 2.2, 22, 1, 1, 'F');
+      fonte(8, false); cor(COR.cinza); doc.text(rot, x + 6, y + 8);
+      fonte(n > 3 ? 11.5 : 13, true); cor(COR.roxo); doc.text(corta(val, cw - 8), x + 6, y + 16.5);
+    });
+    y += 28;
+    fill('#c026d3'); doc.circle(M + 1.5, y - 1.2, 1.3, 'F');
+    fonte(9, false); cor(COR.texto); doc.text(corta(D.maior, CW - 8), M + 5, y);
+    y += 9;
+
+    // detalhe
+    titulo(D.secao);
+    let z = 0;
+    for (const ln of D.linhas) {
+      precisa(8);
+      if (ln.b) { fill(COR.sub); z = 0; } else fill(z++ % 2 ? '#ffffff' : COR.zebra);
+      doc.rect(M, y - 4.6, CW, 7, 'F');
+      fonte(9.5, !!ln.b); cor(COR.texto);
+      const x = M + (ln.b || !D.linhas.some(q => q.b) ? 3 : 8);
+      doc.text(corta(ln.l, ln.c ? 90 : CW - 40), x, y);
+      if (ln.c) { fonte(8.5, false); cor(COR.cinza); doc.text(corta(ln.c, 45), M + 105, y); }
+      fonte(9.5, !!ln.b); cor(ln.b ? COR.roxo : COR.texto); doc.text(ln.r, W - M - 3, y, { align: 'right' });
+      y += 7;
+    }
+    y += 6;
+
+    // categorias com barras
+    titulo('Total por categoria');
+    D.cats.forEach((k, i) => {
+      precisa(11);
+      const cBar = BARRAS[i % BARRAS.length];
+      fill(cBar); doc.circle(M + 2, y - 1.3, 1.5, 'F');
+      fonte(9.5, true); cor(COR.texto); doc.text(corta(k.c, 50), M + 6, y);
+      const bx = M + 62, bw = 70;
+      fill('#ede9fe'); doc.roundedRect(bx, y - 3.4, bw, 4, 2, 2, 'F');
+      fill(cBar); doc.roundedRect(bx, y - 3.4, Math.max(2, bw * k.pct / 100), 4, 2, 2, 'F');
+      fonte(8.5, false); cor(COR.cinza); doc.text(k.pct.toFixed(1).replace('.', ',') + '%', bx + bw + 3, y);
+      fonte(9.5, true); cor(COR.texto); doc.text(R$(k.v), W - M - 3, y, { align: 'right' });
+      y += 9;
+    });
+    y += 4;
+  }
+
+  // total geral
+  precisa(20);
+  fill(COR.noite); doc.roundedRect(M, y, CW, 16, 3, 3, 'F');
+  fonte(11, true); cor('#c4b5fd'); doc.text('TOTAL GERAL', M + 6, y + 10.2);
+  fonte(15, true); cor('#ffffff'); doc.text(R$(D.total), W - M - 6, y + 10.6, { align: 'right' });
+
+  // rodape em todas as paginas
+  const np = doc.getNumberOfPages();
+  for (let p = 1; p <= np; p++) {
+    doc.setPage(p);
+    doc.setDrawColor(...rgb(COR.lilas)); doc.setLineWidth(0.3); doc.line(M, H - 12, W - M, H - 12);
+    fonte(7.5, false); cor(COR.cinza);
+    doc.text('Controle de Gastos · feito com o Kiro', M, H - 7);
+    doc.text(`Página ${p} de ${np}`, W - M, H - 7, { align: 'right' });
+  }
+  return doc;
+}
+
 function gerarPdf(rel) {
+  if (rel.dados) return gerarPdfBonito(rel);
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   const M = 15, W = 210, H = 297, LH = 6;
@@ -358,7 +535,7 @@ $('menuRel').addEventListener('click', async e => {
       itens.push(...j.map(x => ({ data: x.data_gasto, categoria: x.categoria || '', descricao: x.descricao || '', valor: Number(x.valor) || 0 })));
       if (j.length < 1000) break;
     }
-    rels.push({ tipo, title: titulo, lines: montar(tipo, ini, fim, itens), ts: Date.now() });
+    rels.push({ tipo, title: titulo, dados: montarDados(tipo, ini, fim, itens), ts: Date.now() });
     rels = rels.slice(-30); gravarLS('rels', rels);
     status(''); desenhar(); $('chat').scrollTop = $('chat').scrollHeight;
   } catch (err) {

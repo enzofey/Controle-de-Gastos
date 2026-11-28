@@ -1,5 +1,5 @@
-// Guarda os arquivos do app para abrir sem internet.
-const V = 'gastos-v2';
+﻿// Guarda os arquivos do app para abrir sem internet.
+const V = 'gastos-v3';
 const ARQ = ['./', 'index.html', 'app.js', 'style.css', 'jspdf.min.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
