@@ -210,7 +210,7 @@ function desenhar() {
       const x = document.createElement('div'); x.className = 'd';
       if (g.local) { x.className += ' bruto'; x.textContent = 'Aguardando envio'; }
       else if (g.estado === 'pronto') x.textContent = `${R$(g.valor)} · ${g.categoria || 'Sem categoria'} · ${br(deIso(g.data_gasto))}`;
-      else { x.className += ' bruto'; x.textContent = g.estado === 'erro' ? 'Erro' : 'Aguardando o Kiro arrumar'; }
+      else { x.className += ' bruto'; x.textContent = g.estado === 'erro' ? 'Erro' : 'Aguardando organizar'; }
       d.append(t, x);
     }
     const h = document.createElement('div'); h.className = 'h';
@@ -393,9 +393,6 @@ function gerarPdfBonito(rel) {
   fill(COR.noite); doc.rect(0, 0, W, 44, 'F');
   fill('#2a1566'); doc.rect(0, 30, W, 14, 'F');
   estrelas(0, 44, 70);
-  fill('#7c3aed'); doc.circle(182, 20, 11, 'F');
-  fill('#a78bfa'); doc.circle(178, 16, 4, 'F');
-  doc.setDrawColor(...rgb('#e9d5ff')); doc.setLineWidth(0.6); doc.ellipse(182, 20, 19, 4, 'S');
   fonte(9, true); cor('#c4b5fd'); doc.text('CONTROLE DE GASTOS', M, 13);
   fonte(17, true); cor('#ffffff'); doc.text(corta(rel.title, 140), M, 23);
   const g = new Date(rel.ts || Date.now());
@@ -479,7 +476,7 @@ function gerarPdfBonito(rel) {
     doc.setPage(p);
     doc.setDrawColor(...rgb(COR.lilas)); doc.setLineWidth(0.3); doc.line(M, H - 12, W - M, H - 12);
     fonte(7.5, false); cor(COR.cinza);
-    doc.text('Controle de Gastos · feito com o Kiro', M, H - 7);
+    doc.text('Controle de Gastos', M, H - 7);
     doc.text(`Página ${p} de ${np}`, W - M, H - 7, { align: 'right' });
   }
   return doc;

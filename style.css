@@ -34,14 +34,12 @@ input:focus { outline: none; border-color: #a78bfa; box-shadow: 0 0 0 3px rgba(1
 
 #login { max-width: 360px; margin: 0 auto; padding: 16vh 20px 20px; display: flex; flex-direction: column; gap: 12px; }
 #login h1 { text-align: center; margin: 0 0 8px; background: linear-gradient(90deg, #c4b5fd, #f0abfc); -webkit-background-clip: text; background-clip: text; color: transparent; }
-#login h1::before { content: "🪐 "; -webkit-text-fill-color: initial; }
 .erro { color: #fca5a5; min-height: 1.2em; margin: 0; text-align: center; }
 
 #principal { display: flex; flex-direction: column; height: 100%; width: 100%; overflow: hidden; }
 #form input { flex: 1; min-width: 0; }
 header { display: flex; align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top) + 8px) 12px 8px; background: var(--painel); border-bottom: 1px solid var(--borda); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 header strong { font-size: 18px; }
-header strong::before { content: "🪐 "; }
 #status { flex: 1; font-size: 12px; color: var(--fraco); }
 header button { padding: 8px 12px; }
 
