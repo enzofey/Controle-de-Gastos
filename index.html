@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gastos">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<title>Gastos</title>
+</head>
+<body>
+<section id="login" hidden>
+  <h1>Controle de Gastos</h1>
+  <input id="email" type="email" placeholder="Email" autocomplete="username" autocapitalize="none">
+  <input id="senha" type="password" placeholder="Senha" autocomplete="current-password">
+  <button id="entrar">Entrar</button>
+  <p id="loginErro" class="erro"></p>
+</section>
+
+<section id="principal" hidden>
+  <header>
+    <strong>Gastos</strong>
+    <span id="status"></span>
+    <button id="btnRel">Relatório</button>
+    <button id="btnSair" class="sec">Sair</button>
+  </header>
+  <main id="chat"></main>
+  <form id="form">
+    <input id="texto" type="text" placeholder="ex: 30 mercado" autocomplete="off" enterkeyhint="send">
+    <button type="submit">Enviar</button>
+  </form>
+</section>
+
+<div id="menuRel" hidden>
+  <div class="caixa">
+    <h2>Relatório</h2>
+    <button data-tipo="diario">Diário</button>
+    <button data-tipo="semanal">Semanal</button>
+    <button data-tipo="mensal">Mensal</button>
+    <button data-tipo="anual">Anual</button>
+    <button id="fecharRel" class="sec">Cancelar</button>
+  </div>
+</div>
+
+<script src="jspdf.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
